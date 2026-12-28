@@ -1,6 +1,7 @@
-.dart_tool
-.build
-.git
-build
-.flutter-plugins
-.flutter-plugins-dependencies
+*
+!assets
+!lib
+!web
+!nginx.conf
+!pubspec.lock
+!pubspec.yaml
