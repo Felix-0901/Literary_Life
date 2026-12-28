@@ -155,8 +155,8 @@ class _ProfilePageState extends State<ProfilePage> {
             InkWell(
               onTap: () => _copyCode(user),
               borderRadius: Radii.control,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.x2),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

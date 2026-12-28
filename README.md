@@ -1,58 +1,77 @@
-# 拾字日常 (Literary Life) ✦
+# 拾字日常
 
-「拾起生活的片段，化作文學的語言。」
+把生活拾起，寫成文字。
 
-拾字日常是一個專為文學愛好者設計的創作與社群平台。透過記錄日常生活中的靈感，結合 AI 文學助手的引導，幫助使用者將瑣碎的感受轉化為優美的文學作品。
+一個記錄靈感、寫作與分享的平台：先隨手記下看見的事物，再從這些片段長出作品，最後給朋友讀。
+由 Flutter App（iOS、Android、網頁）與 FastAPI 後端組成。
 
-## 專案架構
+[![CI](https://github.com/Felix-0901/Literary_Life/actions/workflows/ci.yml/badge.svg)](https://github.com/Felix-0901/Literary_Life/actions/workflows/ci.yml)
 
-本專案採用 Monorepo 結構，包含以下主要部分：
+| 首頁 | 靈感 | 編輯器 | 夜讀 |
+| :---: | :---: | :---: | :---: |
+| ![首頁](docs/screenshots/home.png) | ![靈感](docs/screenshots/inspirations.png) | ![編輯器](docs/screenshots/editor.png) | ![夜讀](docs/screenshots/article-night.png) |
 
-- **[literary_life_app](./literary_life_app)**: 基於 Flutter 打造的跨平台行動端應用（iOS / Android）。
-- **[literary_life_backend](./literary_life_backend)**: 基於 FastAPI 打造的後端 API 服務，整合 PostgreSQL 資料庫與 AI 文學助手。
-- **Docker 部署**: 提供一鍵啟動後端與資料庫的開發/生產環境。
+![寬螢幕首頁](docs/screenshots/home-wide.png)
 
-## 快速啟動
+## 功能
 
-### 1. 後端與資料庫 (Docker)
+- **靈感**：記下事件、細節、感受、地點與時間；也可以用說的，錄音會在自己的伺服器上轉成文字。
+- **寫作**：只有標題、內文與一排工具的全螢幕編輯器。草稿自動存在裝置上，斷線或登入逾時都不會遺失。
+- **AI 助手**：擬標題、潤飾全文、從靈感寫初稿。結果先預覽，採用後仍可復原。
+- **創作週期**：給自己 1 到 365 天，結束後由 AI 歸納這段時間的主題、關鍵字與題目。
+- **分享**：發布到社群，或只分享給特定好友與群組；讀者可以回應與收藏。
+- **閱讀**：日間與夜讀兩種外觀、四種字級，寬螢幕維持適合閱讀的行寬。
 
-確保你已安裝 Docker，然後在根目錄執行：
+## 架構
 
-```bash
-docker compose up -d
+```mermaid
+flowchart LR
+  app["Flutter App<br/>iOS・Android・網頁"] -->|HTTPS / JSON| api
+  subgraph server["伺服器（Docker Compose）"]
+    api["FastAPI"] --> db[("PostgreSQL 16")]
+    api --> whisper["faster-whisper<br/>本地語音轉文字"]
+  end
+  api -->|OpenAI 相容 API| llm["語言模型服務"]
 ```
 
-這將啟動：
-- **API 服務**: `http://localhost:8000`
-- **PostgreSQL**: `localhost:5433`
-- **API 文件 (Swagger)**: `http://localhost:8000/docs`
+| 目錄 | 內容 |
+| --- | --- |
+| [`literary_life_app`](literary_life_app/README.md) | Flutter App |
+| [`literary_life_backend`](literary_life_backend/README.md) | FastAPI、SQLAlchemy、Alembic |
+| [`docs/architecture.md`](docs/architecture.md) | 資料模型、關鍵流程與設計取捨 |
+| [`docs/api.md`](docs/api.md) | API 一覽、錯誤格式與相容性約定 |
+| [`docs/deployment.md`](docs/deployment.md) | 部署、環境變數與**升級注意事項** |
+| [`docs/release-checklist.md`](docs/release-checklist.md) | 發版檢查清單 |
+| [`CHANGELOG.md`](CHANGELOG.md) | 版本紀錄 |
 
-### 2. 前端應用 (Flutter)
+## 在本機執行
 
-進入前端目錄並啟動應用（需已安裝 Flutter SDK）：
+需要 Docker。第一次建置後端會下載約 500 MB 的語音模型；不需要語音功能時，在 `.env` 設定 `WHISPER_PRELOAD=0`。
 
 ```bash
-cd literary_life_app
-flutter pub get
-# 啟動模擬器後執行 (Android 模擬器請使用 10.0.2.2)
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+cp .env.example .env      # 填入 POSTGRES_PASSWORD 與 SECRET_KEY
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
-## 核心功能
+- 網頁版：<http://localhost:3000>
+- API 文件：<http://localhost:8000/docs>（只在 `ENVIRONMENT=development` 時開放）
+- PostgreSQL：`localhost:5433`
 
-- **靈感記錄**: 隨手記下時間、地點與當下感受。
-- **AI 文學助手**: 自動分析靈感片段，提供標題建議、全文潤飾與依靈感生成草稿。
-- **週期創作計畫**: 建立 3 天或 7 天的寫作計畫，養成創作習慣。
-- **文學社群**: 分享你的作品，與好友互動並加入感興趣的文學群組。
-- **隱私控制**: 支援私密草稿、僅好友可見或完全公開發布。
+AI 功能需要一組 OpenAI 相容服務的金鑰（`AI_API_KEY`）；沒有設定時會顯示「AI 功能尚未啟用」，其他功能不受影響。
 
-## 開發指南
+要修改 App 或在模擬器上執行，請看 [App 的說明](literary_life_app/README.md)。
 
-詳細的開發與部署說明請參閱各子目錄下的 README：
-- [前端開發指南](./literary_life_app/README.md)
-- [後端開發指南](./literary_life_backend/README.md)
-- [發版檢查清單](./docs/release-checklist.md)
+## 品質
+
+- 後端測試在 PostgreSQL 上執行正式的資料庫遷移，涵蓋授權、分享範圍、token 換發、從 2.1 升級與錄音解碼。
+- App 測試以假後端啟動完整的 App，並在五種尺寸與字級下逐一打開每個畫面，確認沒有內容溢出。
+- GitHub Actions 另外驗證兩個 Docker 映像檔能啟動，以及 Android 能建置。
+
+尚未驗證的部分：iOS 建置（需要 macOS），以及真正的 Whisper 模型與語言模型的輸出品質；測試中兩者都以替代品取代。
+
+截圖中的內容是示範資料；AI 的回覆來自本機的替代服務，不是真正的模型輸出。
 
 ## 授權
 
-MIT License
+程式碼以 [MIT](LICENSE) 授權。隨附的 Noto Serif TC 與 Noto Sans TC 字型子集採用
+[SIL Open Font License 1.1](literary_life_app/assets/fonts/OFL.txt)。

@@ -1,54 +1,61 @@
-# 拾字日常 後端 (literary_life_backend) ✦
+# 拾字日常：後端
 
-這是拾字日常的後端 API 服務，提供數據管理、AI 文學助手與社群互動邏輯。
+FastAPI + SQLAlchemy 2.1 + PostgreSQL 16，Python 3.12 以上，以 [uv](https://docs.astral.sh/uv/) 管理相依套件。
 
-## 技術棧
+## 目錄
 
-- **框架**: [FastAPI](https://fastapi.tiangolo.com/)
-- **資料庫**: PostgreSQL
-- **ORM**: SQLAlchemy
-- **遷移工具**: Alembic
-- **AI 服務**: 量界智算 (liangjiewis.com)
+```text
+app/
+  main.py            建立應用程式：中介層、路由、啟動與關閉
+  api/
+    deps.py          共用相依：目前使用者、限流、分頁參數
+    routes/          每個資源一個檔案，只處理 HTTP
+  services/          商業邏輯與查詢
+    ai/client.py     OpenAI 相容 API 的連線、重試與錯誤轉換
+    ai/assistant.py  提示詞與回覆整理
+    speech.py        faster-whisper 的排隊與錯誤轉換
+  models/            資料表
+  schemas/           請求與回應格式，含長度與範圍檢查
+  core/              設定、安全、日誌、限流、中介層
+  data/quotes.json   內建的每日一句（皆標明出處）
+alembic/versions/    資料庫遷移
+tests/
+```
 
-## 快速啟動
+## 開發
 
-### 1. 環境變數配置
-建立並編輯 `.env` 檔案：
+需要一個 PostgreSQL。測試會清空資料庫，因此只接受名稱以 `_test` 結尾者，並會自行建立。
+
 ```bash
+docker run -d --name literary-life-db -p 5432:5432 \
+  -e POSTGRES_USER=literary_life -e POSTGRES_PASSWORD=literary_life -e POSTGRES_DB=literary_life \
+  postgres:16-alpine
+
 cp .env.example .env
-```
-填寫 `DATABASE_URL` 與 `AI_API_KEY`。
-
-### 2. 啟動服務 (Docker 推薦)
-在根目錄執行：
-```bash
-docker compose up -d api
+uv sync                                  # 需要語音功能時加上 --extra speech
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
 ```
 
-### 3. 本地手動啟動
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-## 核心功能實作
-
-- **AI 文學助手**: 整合 `httpx` 調用外部 AI 介面，支援靈感分析、標題建議、全文潤飾與依靈感生成草稿。
-- **資料庫遷移**: 使用 Alembic 進行版本控制，確保 schema 同步。
-- **社群權限控制**: 實作精確的文章可見度檢查，區分私密、好友、群組與公開狀態。
-- **JWT 認證**: 安全的使用者註冊、登入與授權機制。
-
-## API 文件
-
-啟動服務後，造訪：
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
-
-## 測試
+檢查與測試：
 
 ```bash
-pytest
+uv run ruff check . && uv run ruff format --check .
+uv run mypy
+uv run pytest
 ```
+
+資料庫不在 `localhost:5432` 時，以 `TEST_DATABASE_URL` 指定。
+`tests/test_speech_decoding.py` 以真正的解碼器檢查錄音格式，沒有安裝 `speech` extra 時會略過。
+
+## 修改資料表
+
+1. 修改 `app/models/`。
+2. `uv run alembic revision --autogenerate -m "說明"`，並逐行檢查產生的內容。
+3. `uv run pytest tests/test_migrations.py` 會確認模型與遷移後的資料庫完全一致。
+
+遷移只往前走，且不得刪除使用者資料；既有的 App 版本仍會連到新的後端。
+
+## 環境變數
+
+全部列在 [`.env.example`](.env.example)，部署相關說明見 [docs/deployment.md](../docs/deployment.md)。
