@@ -103,12 +103,28 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build apk --debug
+      - run: flutter build apk --release
       - uses: actions/upload-artifact@v7
         with:
-          name: literary-life-debug-apk
-          path: literary_life_app/build/app/outputs/flutter-apk/app-debug.apk
+          name: literary-life-apk
+          path: literary_life_app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 7
+
+  ios:
+    name: iOS 建置（不簽章）
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: literary_life_app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ios --release --no-codesign
 
   web-image:
     name: 網頁映像檔啟動
