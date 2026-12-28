@@ -5,9 +5,9 @@ Revises:
 Create Date: 2026-03-13 12:00:00
 """
 
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
 
 revision = "20260313_0001"
 down_revision = None
@@ -23,7 +23,9 @@ def upgrade() -> None:
         sa.Column("author", sa.String(length=100), nullable=False, server_default="佚名"),
         sa.Column("source", sa.String(length=200), nullable=False, server_default=""),
         sa.Column("category", sa.String(length=50), nullable=False, server_default="文學"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_quotes_id", "quotes", ["id"])
 
@@ -35,7 +37,9 @@ def upgrade() -> None:
         sa.Column("password_hash", sa.String(length=255), nullable=False),
         sa.Column("user_code", sa.String(length=6), nullable=False),
         sa.Column("bio", sa.String(length=500), nullable=False, server_default=""),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_users_id", "users", ["id"])
     op.create_index("ix_users_email", "users", ["email"], unique=True)
@@ -49,7 +53,9 @@ def upgrade() -> None:
         sa.Column("start_date", sa.Date(), nullable=False),
         sa.Column("end_date", sa.Date(), nullable=False),
         sa.Column("status", sa.String(length=20), nullable=False, server_default="active"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_writing_cycles_id", "writing_cycles", ["id"])
     op.create_index("ix_writing_cycles_user_id", "writing_cycles", ["user_id"])
@@ -59,13 +65,17 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("cycle_id", sa.Integer(), sa.ForeignKey("writing_cycles.id"), nullable=True),
-        sa.Column("event_time", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "event_time", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
         sa.Column("location", sa.String(length=200), nullable=False, server_default=""),
         sa.Column("object_or_event", sa.String(length=500), nullable=False, server_default=""),
         sa.Column("detail_text", sa.Text(), nullable=False, server_default=""),
         sa.Column("feeling", sa.String(length=200), nullable=False, server_default=""),
         sa.Column("keywords", sa.String(length=500), nullable=False, server_default=""),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_inspiration_logs_id", "inspiration_logs", ["id"])
     op.create_index("ix_inspiration_logs_user_id", "inspiration_logs", ["user_id"])
@@ -81,8 +91,12 @@ def upgrade() -> None:
         sa.Column("content", sa.Text(), nullable=False),
         sa.Column("is_published", sa.Boolean(), nullable=False, server_default=sa.false()),
         sa.Column("visibility", sa.String(length=20), nullable=False, server_default="private"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
+        sa.Column(
+            "updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_literary_works_id", "literary_works", ["id"])
     op.create_index("ix_literary_works_user_id", "literary_works", ["user_id"])
@@ -94,7 +108,9 @@ def upgrade() -> None:
         sa.Column("requester_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("addressee_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("status", sa.String(length=20), nullable=False, server_default="pending"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_friends_id", "friends", ["id"])
     op.create_index("ix_friends_requester_id", "friends", ["requester_id"])
@@ -107,7 +123,9 @@ def upgrade() -> None:
         sa.Column("description", sa.String(length=500), nullable=False, server_default=""),
         sa.Column("invite_code", sa.String(length=10), nullable=False),
         sa.Column("owner_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_groups_id", "groups", ["id"])
     op.create_index("ix_groups_owner_id", "groups", ["owner_id"])
@@ -119,7 +137,9 @@ def upgrade() -> None:
         sa.Column("group_id", sa.Integer(), sa.ForeignKey("groups.id"), nullable=False),
         sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("role", sa.String(length=20), nullable=False, server_default="member"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_group_members_id", "group_members", ["id"])
     op.create_index("ix_group_members_group_id", "group_members", ["group_id"])
@@ -132,7 +152,9 @@ def upgrade() -> None:
         sa.Column("target_type", sa.String(length=20), nullable=False),
         sa.Column("target_id", sa.Integer(), nullable=True),
         sa.Column("message", sa.String(length=500), nullable=False, server_default=""),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_work_shares_id", "work_shares", ["id"])
     op.create_index("ix_work_shares_work_id", "work_shares", ["work_id"])
@@ -143,7 +165,9 @@ def upgrade() -> None:
         sa.Column("work_id", sa.Integer(), sa.ForeignKey("literary_works.id"), nullable=False),
         sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("content", sa.Text(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_responses_id", "responses", ["id"])
     op.create_index("ix_responses_work_id", "responses", ["work_id"])
@@ -157,7 +181,9 @@ def upgrade() -> None:
         sa.Column("title", sa.String(length=200), nullable=False),
         sa.Column("body", sa.String(length=500), nullable=False, server_default=""),
         sa.Column("is_read", sa.Boolean(), nullable=False, server_default=sa.false()),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True),
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=True
+        ),
     )
     op.create_index("ix_notifications_id", "notifications", ["id"])
     op.create_index("ix_notifications_user_id", "notifications", ["user_id"])

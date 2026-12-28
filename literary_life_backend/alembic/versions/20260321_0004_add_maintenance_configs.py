@@ -5,9 +5,9 @@ Revises: 20260320_0003
 Create Date: 2026-03-21 00:00:00
 """
 
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
 
 revision = "20260321_0004"
 down_revision = "20260320_0003"
@@ -44,4 +44,3 @@ def downgrade() -> None:
     op.drop_index("ix_maintenance_configs_is_active", table_name="maintenance_configs")
     op.drop_index("ix_maintenance_configs_id", table_name="maintenance_configs")
     op.drop_table("maintenance_configs")
-
