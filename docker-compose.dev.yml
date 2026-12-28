@@ -1,0 +1,19 @@
+# 本機開發的疊加設定：
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# 另外開放資料庫連接埠（跑測試或用 psql 查看），並一起建置網頁版。
+
+services:
+  db:
+    ports:
+      - "5433:5432"
+
+  web:
+    build:
+      context: ./literary_life_app
+      dockerfile: Dockerfile.web
+      args:
+        API_BASE_URL: http://localhost:8000
+    depends_on:
+      - api
+    ports:
+      - "3000:80"

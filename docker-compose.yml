@@ -1,10 +1,13 @@
+# 正式部署用（Coolify 或任何支援 Docker Compose 的主機）。
+# 本機開發請疊加 docker-compose.dev.yml，並先將 .env.example 複製成 .env。
+
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: literary_life
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?請設定 POSTGRES_PASSWORD}
       POSTGRES_DB: literary_life
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -17,21 +20,26 @@ services:
   api:
     build:
       context: ./literary_life_backend
-      dockerfile: Dockerfile
+      args:
+        WHISPER_PRELOAD: ${WHISPER_PRELOAD:-1}
+        WHISPER_MODEL_SIZE: ${WHISPER_MODEL_SIZE:-small}
     restart: unless-stopped
-    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
     depends_on:
       db:
         condition: service_healthy
+    # 沒有設定的變數會以空字串傳入，後端視為未設定並使用預設值。
+    # 各變數的說明見 literary_life_backend/.env.example。
     environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
       DATABASE_URL: postgresql+psycopg://literary_life:${POSTGRES_PASSWORD}@db:5432/literary_life
-      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS}
-      SECRET_KEY: ${SECRET_KEY}
-      ALGORITHM: HS256
-      ACCESS_TOKEN_EXPIRE_MINUTES: 1440
-      AI_API_URL: ${AI_API_URL}
-      AI_API_KEY: ${AI_API_KEY}
-      AI_MODEL: ${AI_MODEL}
+      SECRET_KEY: ${SECRET_KEY:?請設定 SECRET_KEY}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-}
+      AI_API_URL: ${AI_API_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_REQUESTS_PER_HOUR: ${AI_REQUESTS_PER_HOUR:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
     ports:
       - "8000:8000"
 
