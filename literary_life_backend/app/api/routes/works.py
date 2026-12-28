@@ -24,6 +24,7 @@ def list_works(
     cycle_id: RowId | None = None,
     genre: str | None = None,
     work_type: WorkType | None = None,
+    is_published: bool | None = None,
     public: bool = False,
     skip: Skip = 0,
     limit: Limit = 20,
@@ -35,6 +36,8 @@ def list_works(
         query = query.where(LiteraryWork.user_id == user.id)
         if cycle_id is not None:
             query = query.where(LiteraryWork.cycle_id == cycle_id)
+        if is_published is not None:
+            query = query.where(LiteraryWork.is_published.is_(is_published))
     if genre:
         query = query.where(LiteraryWork.genre == genre)
     if work_type is not None:

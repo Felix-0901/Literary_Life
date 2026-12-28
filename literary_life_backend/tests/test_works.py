@@ -97,6 +97,9 @@ def test_listing_supports_filters_and_pages(sign_up):
     assert [w["id"] for w in author.get("/api/works/?limit=2")] == [ids[4], ids[3]]
     assert [w["id"] for w in author.get("/api/works/?limit=2&skip=4")] == [ids[0]]
     assert len(author.get("/api/works/?work_type=life")) == 2
+    author.post(f"/api/works/{ids[1]}/publish", expect=200)
+    assert [w["id"] for w in author.get("/api/works/?is_published=true")] == [ids[1]]
+    assert len(author.get("/api/works/?is_published=false")) == 4
 
 
 def test_inspirations_can_be_linked_and_replaced(sign_up):
