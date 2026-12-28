@@ -1,32 +1,36 @@
 name: literary_life_app
-description: "拾字日常 — 讓文學貼近生活的數位創作平台"
-publish_to: 'none'
-version: 2.1.0+1
+description: "拾字日常 — 記錄靈感、寫作與分享"
+publish_to: "none"
+version: 3.0.0+3
 
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
-  provider: ^6.1.2
-  http: ^1.2.2
-  shared_preferences: ^2.3.3
-  google_fonts: ^6.2.1
-  flutter_secure_storage: ^9.2.3
-  intl: ^0.19.0
-  shimmer: ^3.0.0
-  flutter_staggered_animations: ^1.1.1
-  record: ^5.1.2
-  just_audio: ^0.9.40
-  permission_handler: ^11.3.1
-  path_provider: ^2.1.4
+  flutter_localizations:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  http: ^1.7.0
+  just_audio: ^0.10.6
+  material_ui: ^1.14.0
+  path_provider: ^2.1.7
+  provider: ^6.1.6
+  record: ^7.2.0
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/OFL.txt
+    # 網頁版改從 web/fonts 載入較小的 WOFF2，不需要打包 TTF。
+    - path: assets/fonts/serif-400.ttf
+      platforms: [android, ios, linux, macos, windows]
+    - path: assets/fonts/serif-600.ttf
+      platforms: [android, ios, linux, macos, windows]

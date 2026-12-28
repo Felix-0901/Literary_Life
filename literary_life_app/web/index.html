@@ -1,45 +1,46 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant-TW">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="拾字日常 — 讓文學貼近生活的數位創作平台">
+  <title>拾字日常</title>
+  <meta name="description" content="記錄靈感、寫作與分享。把生活拾起，寫成文字。">
+  <meta name="theme-color" content="#FAF6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17120E" media="(prefers-color-scheme: dark)">
 
-  <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="拾字日常 Literary Life">
-
-  <!-- Open Graph Meta Tags for Link Previews (like LINE, Facebook, etc.) -->
-  <meta property="og:title" content="拾字日常 Literary Life">
-  <meta property="og:description" content="拾起生活的片段，化作文學的語言。">
-  <meta property="og:image" content="https://literaryweb.beioverworked.com/icons/Icon-512.png">
-  <meta property="og:url" content="https://literaryweb.beioverworked.com">
-  <meta property="og:type" content="website">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="拾字日常">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>拾字日常 Literary Life</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
+  <!-- 連結預覽。LINE 等 App 需要完整網址，建置映像檔時以 PUBLIC_URL 補上（見 Dockerfile.web）。 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="拾字日常">
+  <meta property="og:description" content="把生活拾起，寫成文字。">
+  <meta property="og:image" content="icons/Icon-512.png">
+
+  <style>
+    /* Flutter 啟動前的畫面，與 App 內的啟動頁一致，接手時不會跳動。 */
+    html, body { margin: 0; height: 100%; background: #FAF6F1; }
+    #boot { position: fixed; inset: 0; display: grid; place-items: center; }
+    #boot span {
+      display: grid; place-items: center; width: 72px; height: 72px;
+      border-radius: 9px; background: #2C1810; color: #F6EEDF;
+      font: 600 33px/1 "Noto Serif TC", "Songti TC", serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #17120E; }
+      #boot span { background: #261C14; }
+    }
+  </style>
 </head>
 <body>
+  <div id="boot" role="status" aria-label="載入中"><span aria-hidden="true">拾</span></div>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('boot').remove());
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
