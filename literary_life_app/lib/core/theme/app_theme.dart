@@ -180,6 +180,12 @@ abstract final class AppTheme {
         actionTextColor: colors.panelGold,
         shape: const RoundedRectangleBorder(borderRadius: Radii.control),
       ),
+      tooltipTheme: TooltipThemeData(
+        waitDuration: const Duration(milliseconds: 600),
+        decoration: BoxDecoration(color: colors.panel, borderRadius: Radii.control),
+        textStyle: type.caption.copyWith(color: colors.onPanel),
+        padding: const EdgeInsets.symmetric(horizontal: Space.x2, vertical: Space.x1),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.gold,
         linearTrackColor: colors.rule,
