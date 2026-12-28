@@ -340,7 +340,8 @@ class _ActionBar extends StatelessWidget {
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Measure.reading),
+          // 加上自己的左右留白後，輸入框與內文欄位的左右緣對齊。
+          constraints: const BoxConstraints(maxWidth: Measure.reading + Space.x5 * 2),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(Space.x5, Space.x2, Space.x2, Space.x2),
             child: Row(

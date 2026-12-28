@@ -218,6 +218,8 @@ class _RoundButton extends StatelessWidget {
     this.quiet = false,
   });
 
+  static const double _size = 80;
+
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
@@ -227,17 +229,21 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return SizedBox.square(
-      dimension: 80,
-      child: IconButton(
-        onPressed: onPressed,
-        tooltip: label,
-        iconSize: 36,
-        style: IconButton.styleFrom(
-          backgroundColor: quiet ? colors.wash : (active ? colors.seal : null),
-          foregroundColor: quiet ? colors.ink : (active ? colors.paper : null),
-        ).merge(quiet || active ? null : _filled(context)),
-        icon: Icon(icon),
+    return Tooltip(
+      message: label,
+      // 按鈕比一般圖示大，提示要移到按鈕外面。
+      verticalOffset: _size / 2 + Space.x2,
+      child: SizedBox.square(
+        dimension: _size,
+        child: IconButton(
+          onPressed: onPressed,
+          iconSize: 36,
+          style: IconButton.styleFrom(
+            backgroundColor: quiet ? colors.wash : (active ? colors.seal : null),
+            foregroundColor: quiet ? colors.ink : (active ? colors.paper : null),
+          ).merge(quiet || active ? null : _filled(context)),
+          icon: Icon(icon),
+        ),
       ),
     );
   }
