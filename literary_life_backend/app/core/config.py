@@ -75,13 +75,13 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _check_secret_key(self) -> Self:
         if self.SECRET_KEY in PLACEHOLDER_SECRETS:
-            if self.is_production:
-                raise ValueError(
-                    "production 環境必須設定 SECRET_KEY，且不可使用範例值。產生方式："
-                    'python -c "import secrets; print(secrets.token_urlsafe(48))"'
-                )
-            # 開發環境不擋啟動，但絕不用公開的字串簽 token：改用每次啟動都不同的隨機值。
-            logger.warning("SECRET_KEY 未設定，已使用臨時金鑰；重新啟動後需要重新登入")
+            # 絕不用空字串或公開的範例值簽 token，否則任何人都能偽造登入。
+            # 也不擋啟動：既有部署可能從未設定過，直接停止服務會比重新登入更糟。
+            logger.log(
+                logging.ERROR if self.is_production else logging.WARNING,
+                "SECRET_KEY 未設定或仍是範例值，已改用臨時金鑰；每次重新啟動使用者都必須重新登入。"
+                '請設定固定的值：python -c "import secrets; print(secrets.token_urlsafe(48))"',
+            )
             self.SECRET_KEY = secrets.token_urlsafe(48)
         elif len(self.SECRET_KEY) < RECOMMENDED_SECRET_LENGTH:
             logger.warning("SECRET_KEY 少於 %d 個字元，建議更換", RECOMMENDED_SECRET_LENGTH)

@@ -20,7 +20,8 @@ class SessionRequest(BaseModel):
 class RegisterRequest(SessionRequest):
     nickname: Nickname
     email: EmailStr
-    password: NewPassword
+    # 已安裝的 2.x App 允許 6 碼密碼，後端維持相容；3.x App 的表單要求 8 碼。
+    password: Annotated[str, Field(min_length=6, max_length=128)]
     confirm_password: str
 
 

@@ -44,7 +44,7 @@ def test_email_is_unique_regardless_of_case(client, sign_up):
         ({"nickname": "   "}, 422, "暱稱不可空白"),
         ({"nickname": "長" * 51}, 422, "暱稱不可超過 50 個字元"),
         ({"email": "not-an-email"}, 422, "電子郵件格式不正確"),
-        ({"password": "short", "confirm_password": "short"}, 422, "密碼至少 8 個字元"),
+        ({"password": "short", "confirm_password": "short"}, 422, "密碼至少 6 個字元"),
         ({"confirm_password": "different"}, 400, "密碼不一致"),
     ],
 )

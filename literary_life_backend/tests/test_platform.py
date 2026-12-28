@@ -21,17 +21,18 @@ ORIGIN = {"Origin": "https://app.example.com"}
 # ── 設定 ──────────────────────────────────────────────────────────────────────
 
 
+@pytest.mark.parametrize("environment", ["production", "development"])
 @pytest.mark.parametrize("secret", ["", "replace-me", "replace-with-a-long-random-secret"])
-def test_production_refuses_a_missing_or_public_secret(secret):
-    with pytest.raises(ValueError, match="SECRET_KEY"):
-        Settings(ENVIRONMENT="production", SECRET_KEY=secret)
-
-
-def test_development_never_signs_tokens_with_a_known_secret():
-    first = Settings(ENVIRONMENT="development", SECRET_KEY="")
-    second = Settings(ENVIRONMENT="development", SECRET_KEY="replace-me")
+def test_tokens_are_never_signed_with_a_missing_or_public_secret(environment, secret):
+    """既有部署可能沒有設定 SECRET_KEY：服務要能啟動，但不能用大家都知道的金鑰。"""
+    first = Settings(ENVIRONMENT=environment, SECRET_KEY=secret)
+    second = Settings(ENVIRONMENT=environment, SECRET_KEY=secret)
     assert len(first.SECRET_KEY) > 32
     assert first.SECRET_KEY != second.SECRET_KEY
+
+
+def test_a_configured_secret_is_used_as_is():
+    assert Settings(ENVIRONMENT="production", SECRET_KEY="short").SECRET_KEY == "short"
 
 
 def test_blank_environment_variables_fall_back_to_defaults(monkeypatch):
