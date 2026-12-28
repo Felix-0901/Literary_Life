@@ -1,13 +1,10 @@
-from pydantic import BaseModel, ConfigDict
-from typing import Optional
-from datetime import datetime
+from app.schemas.common import ApiModel
 
 
-class QuoteResponse(BaseModel):
+class QuoteResponse(ApiModel):
     id: int
     content: str
     author: str
     source: str
     category: str
-
-    model_config = ConfigDict(from_attributes=True)
+    is_favorite: bool = False

@@ -1,15 +1,28 @@
-from sqlalchemy import Column, Integer, String, Date, DateTime, ForeignKey, func
+from datetime import date
 
-from app.database import Base
+from sqlalchemy import Index, String, text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.database import Base
+from app.models.base import CreatedAt, IntPk, UserFk
 
 
-class WritingCycle(Base):
+class WritingCycle(CreatedAt, Base):
     __tablename__ = "writing_cycles"
+    __table_args__ = (
+        # 同一個人同時只能有一個進行中的週期；由資料庫保證，連點兩下也不會重複建立。
+        Index(
+            "uq_writing_cycles_active_per_user",
+            "user_id",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    cycle_type = Column(Integer, nullable=False, default=7)  # 3 or 7 days
-    start_date = Column(Date, nullable=False)
-    end_date = Column(Date, nullable=False)
-    status = Column(String(20), default="active")  # active, completed, cancelled
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    id: Mapped[IntPk]
+    user_id: Mapped[UserFk]
+    cycle_type: Mapped[int] = mapped_column(default=7, server_default="7")  # 天數
+    start_date: Mapped[date]
+    end_date: Mapped[date]
+    # active, completed
+    status: Mapped[str] = mapped_column(String(20), default="active", server_default="active")

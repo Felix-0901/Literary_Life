@@ -1,18 +1,24 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, func
+from datetime import datetime
 
-from app.database import Base
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.database import Base
+from app.models.base import CreatedAt, IntPk, UserFk
 
 
-class InspirationLog(Base):
+class InspirationLog(CreatedAt, Base):
     __tablename__ = "inspiration_logs"
+    __table_args__ = (Index("ix_inspiration_logs_user_id_event_time", "user_id", "event_time"),)
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    cycle_id = Column(Integer, ForeignKey("writing_cycles.id"), nullable=True, index=True)
-    event_time = Column(DateTime(timezone=True), server_default=func.now())
-    location = Column(String(200), default="")
-    object_or_event = Column(String(500), default="")
-    detail_text = Column(Text, default="")
-    feeling = Column(String(200), default="")
-    keywords = Column(String(500), default="")  # comma-separated
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    id: Mapped[IntPk]
+    user_id: Mapped[UserFk]
+    cycle_id: Mapped[int | None] = mapped_column(
+        ForeignKey("writing_cycles.id", ondelete="SET NULL"), index=True
+    )
+    event_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    location: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    object_or_event: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    detail_text: Mapped[str] = mapped_column(Text, default="", server_default="")
+    feeling: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    keywords: Mapped[str] = mapped_column(String(500), default="", server_default="")

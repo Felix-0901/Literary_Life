@@ -1,30 +1,40 @@
-from pydantic import BaseModel, ConfigDict
-from typing import Optional
 from datetime import datetime
+from typing import Annotated
+
+from pydantic import BaseModel, Field
+
+from app.schemas.common import ApiModel, RowId, Text
+
+Location = Annotated[Text, Field(max_length=200)]
+Subject = Annotated[Text, Field(max_length=500)]
+Detail = Annotated[Text, Field(max_length=10_000)]
+Feeling = Annotated[Text, Field(max_length=200)]
+Keywords = Annotated[Text, Field(max_length=500)]
 
 
 class InspirationCreate(BaseModel):
-    cycle_id: Optional[int] = None
-    event_time: Optional[datetime] = None
-    location: Optional[str] = ""
-    object_or_event: Optional[str] = ""
-    detail_text: Optional[str] = ""
-    feeling: Optional[str] = ""
-    keywords: Optional[str] = ""
+    cycle_id: RowId | None = None
+    event_time: datetime | None = None
+    location: Location | None = ""
+    object_or_event: Subject | None = ""
+    detail_text: Detail | None = ""
+    feeling: Feeling | None = ""
+    keywords: Keywords | None = ""
 
 
 class InspirationUpdate(BaseModel):
-    location: Optional[str] = None
-    object_or_event: Optional[str] = None
-    detail_text: Optional[str] = None
-    feeling: Optional[str] = None
-    keywords: Optional[str] = None
+    event_time: datetime | None = None
+    location: Location | None = None
+    object_or_event: Subject | None = None
+    detail_text: Detail | None = None
+    feeling: Feeling | None = None
+    keywords: Keywords | None = None
 
 
-class InspirationResponse(BaseModel):
+class InspirationResponse(ApiModel):
     id: int
     user_id: int
-    cycle_id: Optional[int]
+    cycle_id: int | None
     event_time: datetime
     location: str
     object_or_event: str
@@ -32,5 +42,3 @@ class InspirationResponse(BaseModel):
     feeling: str
     keywords: str
     created_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)

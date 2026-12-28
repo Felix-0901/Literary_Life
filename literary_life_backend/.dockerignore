@@ -1,7 +1,7 @@
-.venv
-__pycache__
-.pytest_cache
-.git
-.env
-server.log
-tests
+*
+!alembic
+!alembic.ini
+!app
+!pyproject.toml
+!uv.lock
+**/__pycache__
